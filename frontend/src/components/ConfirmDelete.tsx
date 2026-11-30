@@ -41,7 +41,7 @@ function ConfirmDelete({ deleteWindowVisible, orderQue, onClose, onDelete, viewH
 
   const [processing, setProcessing] = useState<boolean>(false);
   return (
-    <div role='dialog' className={`${deleteWindowVisible ? "" : "hidden"} fixed white-border top-50 lg:top-100 left-[50%] translate-x-[-50%] p-4 w-3/5 lg:w-2/7  dark-gray text-2xl flex flex-col gap-5`}>
+    <div role='dialog' className={`${deleteWindowVisible ? "" : "hidden"} absolute white-border top-50 lg:top-30 left-[50%] translate-x-[-50%] p-4 w-3/5 lg:w-2/7  dark-gray text-2xl flex flex-col gap-5`}>
       <h2>Are you sure you want to delete below listed orders?</h2>
       {
         orderQue.map((order, index) => {

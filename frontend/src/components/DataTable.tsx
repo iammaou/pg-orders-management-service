@@ -423,7 +423,7 @@ export const DataTable = ({ onApiKeyReset }: props) => {
           +
         </button>
       </div>
-      <div className={`${numOfSelected === 0 || dataTableHidden || dataTableFormShown ? "hidden" : ""} text-center flex justify-center text-lg lg:text-2xl fixed  ${isMobile ? viewHistory ? "right-5 bottom-2.5" : "right-5 bottom-25" : "bottom-10"}`}>
+      <div className={`${numOfSelected === 0 || dataTableHidden || dataTableFormShown ? "hidden" : ""} text-center flex justify-center text-lg lg:text-2xl fixed  ${isMobile ? viewHistory ? "right-5 bottom-2.5" : "right-5 bottom-25" : "bottom-10 right-45"}`}>
         <button
           onClick={() => requestDelete()}
           className={`w-30 h-20.5 items-center rounded-lg border border-[#980b17] bg-[#e81123] hover:bg-[#980b17]`}>

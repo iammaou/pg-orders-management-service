@@ -53,7 +53,7 @@ export const ApiKeyForm = ({ onSuccess }: props) => {
                 }).catch(err => alert(`Network error: ${err}`))
               }
             }}
-            className='red-button py-2 px-10'
+            className='red-button button-size py-2 px-10 flex justify-center items-center'
           >
             save
           </button>
