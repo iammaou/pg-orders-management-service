@@ -55,16 +55,16 @@
 }
 
 .button-size{
-  width: 90px;
-  height: 40px;
-  border-radius: 8px;
+  width: 8vb;
+  height: 4vh;
+  border-radius: 1vb;
   font-size: large;
   font-weight: bolder;
 }
 
 .small-button-size{
-  width: 40px;
-  height: 35px;
+  width: 4vb;
+  height: 4vh;
 }
 
 .small-button-size:hover{
@@ -77,15 +77,15 @@
 }
 
 .white-border{
-  border: white 1px solid;
-  border-radius: 8px;
+  border: white 0.1vh solid;
+  border-radius: 1vh;
 }
 
 input[type="checkbox"] {
   box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  margin: 6px;
+  width: 2vh;
+  height: 2vh;
+  margin: 0.6vh;
   padding: 0;
   margin-top: 11px;
   border: 2px solid #e81123;
