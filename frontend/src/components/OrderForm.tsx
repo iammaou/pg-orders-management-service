@@ -10,10 +10,11 @@ interface props {
   onSuccessPOST: (data: Order) => void,
   onSuccessPUT: (data: Order) => void,
   orderData: Order[],
-  setSelectedId: () => void
+  setSelectedId: () => void,
+  language: string | undefined
 }
 
-export const OrderForm = ({ dataTableFormShown, postOrPut, selectedId, setSelectedId, onClose, onSuccessPOST, onSuccessPUT, orderData }: props) => {
+export const OrderForm = ({ dataTableFormShown, postOrPut, selectedId, setSelectedId, onClose, onSuccessPOST, onSuccessPUT, orderData, language }: props) => {
   const [quantityGroups, setQuantityGroups] = useState<NewQuantityGroup[]>(
     [
       {
@@ -228,7 +229,7 @@ export const OrderForm = ({ dataTableFormShown, postOrPut, selectedId, setSelect
       <div>
         <form onSubmit={handleSubmit} className="flex flex-col gap-1 lg:gap-4 lg:pl-10 w-full">
           <div className="flex justify-center gap-1 items-center">
-            <label htmlFor="Name">Name:</label>
+            <label htmlFor="Name">{language === "ENG" ? "Name" : "Naslov"}:</label>
             <input className="w-1/2 lg:w-1/2 white-border p-1" autoComplete='off' type="text" id="Name" name="Name" placeholder="P&G" value={name} onChange={(e) => { setName(e.target.value) }} required />
           </div>
 
@@ -238,7 +239,7 @@ export const OrderForm = ({ dataTableFormShown, postOrPut, selectedId, setSelect
               return (
                 <div key={index} className="flex flex-col gap-1">
                   <div className="flex gap-2 items-center">
-                    <label htmlFor={`quantityGroup-${index}`}>Group:</label>
+                    <label htmlFor={`quantityGroup-${index}`}>{language === "ENG" ? "Group" : "Grupa"}:</label>
                     <input className="w-1/2 lg:w-1/4 white-border p-1" autoComplete='off' type="text" id={`quantityGroup-${index}`} name={`quantityGroup-${index}`} value={quantityGroups[index].groupKey} onChange={(e) => { quantityGroupValueHelper(index, e.target.value) }} required placeholder="129" />
                     <button className="white-border small-button-size" type="button" onClick={() => { modifyQuantityGroupAmount() }}>+</button>
                     <button className="white-border small-button-size" type="button" onClick={() => { modifyQuantityGroupAmount(index) }}>-</button>
@@ -250,7 +251,7 @@ export const OrderForm = ({ dataTableFormShown, postOrPut, selectedId, setSelect
                       return (
                         <div key={jndex}>
                           <div className="flex gap-2 pl-8 items-center">
-                            <label htmlFor={`size-${index}-${jndex}`}>Size:</label>
+                            <label htmlFor={`size-${index}-${jndex}`}>{language === "ENG" ? "Size" : "Veličina"}:</label>
                             <input className="w-1/3 lg:w-1/5  white-border p-1" autoComplete='off' type="text" id={`size-${index}-${jndex}`} name={`size-${index}-${jndex}`} value={quantityGroups[index].quantities[jndex].size} onChange={(e) => { setSize(index, jndex, String(e.target.value).toUpperCase()) }} required placeholder="XL" />
                             <input className="w-1/5 lg:w-1/8 white-border p-1" autoComplete='off' type="number" id={`quantity-${index}-${jndex}`} name={`quantity-${index}-${jndex}`} value={quantityGroups[index].quantities[jndex].quantity == 0 ? "" : quantityGroups[index].quantities[jndex].quantity} onChange={(e) => { setQuantity(index, jndex, Number.isNaN(e.target.valueAsNumber) ? 0 : Number(e.target.valueAsNumber))}} required placeholder="3" />
                             <button className="white-border small-button-size" type="button" onClick={() => { modifyQuantityAmout(index) }}>+</button>
@@ -268,17 +269,17 @@ export const OrderForm = ({ dataTableFormShown, postOrPut, selectedId, setSelect
 
 
           <div>
-            <label htmlFor="Deadline" className="pr-2">Deadline:</label>
+            <label htmlFor="Deadline" className="pr-2">{language === "ENG" ? "Deadline" : "Rok"}:</label>
             <input autoComplete='off' type="datetime-local" name="Deadline" id="Deadline" value={deadline} onChange={(e) => { setDeadline(e.target.value) }} className="w-2/5 lg:w-4/9 white-border p-1" />
           </div>
 
           <div className="flex gap-1 items-center">
-            <label htmlFor="Price" className={postOrPut == "PUT" ? "" : "hidden"}>Price:</label>
+            <label htmlFor="Price" className={postOrPut == "PUT" ? "" : "hidden"}>{language === "ENG" ? "Price" : "Cijena"}:</label>
             <input autoComplete='off' id="Price" type="number" value={price} onChange={((e) => { setPrice(e.target.value) })} className={`${postOrPut == "PUT" ? "" : "hidden"} white-border p-1 w-1/3 lg:w-1/6`} />
           </div>
 
           <div className="flex gap-1 items-center">
-            <label htmlFor="Status" className={postOrPut == "PUT" ? "" : "hidden"}>Status:</label>
+            <label htmlFor="Status" className={postOrPut == "PUT" ? "" : "hidden"}>{language === "ENG" ? "Status" : "Status"}:</label>
             <select
               name="Status"
               id="Status"
@@ -286,30 +287,30 @@ export const OrderForm = ({ dataTableFormShown, postOrPut, selectedId, setSelect
               onChange={(e) => setOrderStatus(Number(e.target.value))}
               className={`${postOrPut == "PUT" ? "" : "hidden"} white-border p-1`}
             >
-              <option value="0" className='dark-gray'>Created</option>
-              <option value="1" className='darker-gray'>Ordered</option>
-              <option value="2" className='dark-gray'>Arrived</option>
-              <option value="3" className='darker-gray'>Finished</option>
-              <option value="4" className='dark-gray'>Reported</option>
-              <option value="5" className='darker-gray'>Delivered</option>
+              <option value="0" className='dark-gray'>{language === "ENG" ? "Created" : "Kreirano"}</option>
+              <option value="1" className='darker-gray'>{language === "ENG" ? "Ordered" : "Naručeno"}</option>
+              <option value="2" className='dark-gray'>{language === "ENG" ? "Arrived" : "Roba došla"}</option>
+              <option value="3" className='darker-gray'>{language === "ENG" ? "Finished" : "Otisnuto"}</option>
+              <option value="4" className='dark-gray'>{language === "ENG" ? "Reported" : "Prijavljeno"}</option>
+              <option value="5" className='darker-gray'>{language === "ENG" ? "Delivered" : "Dostavljeno"}</option>
             </select>
           </div>
 
           <div className="flex gap-1 items-center">
-            <h3>IsHandover?</h3>
+            <h3>{language === "ENG" ? "IsHandover" : "Primopredaja"}?</h3>
             <input type="checkbox" className="checkbox" checked={isHandover} onChange={() => setIsHandover(prev => !prev)}/>
           </div>
 
           <div>
-            <h3 className={`${postOrPut == "PUT" ? "" : "hidden"} pr-2`}>Created At: {new Date(createdAt).toLocaleDateString("en-GB")}</h3>
+            <h3 className={`${postOrPut == "PUT" ? "" : "hidden"} pr-2`}>{language === "ENG" ? "Created At" : "Kreirano"}: {new Date(createdAt).toLocaleDateString("en-GB")}</h3>
           </div>
           <div className="flex justify-center pt-5 gap-3">
-            <button type="submit" className="red-button button-size">Submit</button>
+            <button type="submit" className="red-button button-size">{language === "ENG" ? "Submit" : postOrPut === "POST" ? "Objavi" : "Sačuvaj"}</button>
             <button type="reset" className="button-size border border-white hover:bg-white hover:text-[#1f1f1f]" onClick={() => {
               resetState();
               setSelectedId();
               onClose();
-            }}>Cancel</button>
+            }}>{language === "ENG" ? "Cancel" : "Poništi"}</button>
           </div>
         </form>
       </div>

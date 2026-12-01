@@ -4,24 +4,47 @@ import { useState } from 'react'
 import { apiFetch } from '../apiFetch'
 
 interface props {
-  onSuccess: () => void
+  onSuccess: () => void,
+  language: string | undefined,
+  setLanguage: (lang:string) => void
 }
 
-export const ApiKeyForm = ({ onSuccess }: props) => {
+export const ApiKeyForm = ({ onSuccess, language, setLanguage }: props) => {
   const [apiKeyInput, setApiKeyInput] = useState<string>('')
   const handleSaveKey = (apiKey: string) => {
     Cookies.set('x-api-key', apiKey, {
-      expires: 7, // Expires in 7 days
+      expires: 30, // Expires in 7 days
       secure: false, // Only send over HTTPS (use false for localhost http)
       sameSite: 'strict', // Prevents the cookie from being sent in cross-site requests
       path: '/', // Available across the entire site
     })
   }
 
+  const handleLanguageChange = (lang: string) => {
+    if(lang === "ENG" || lang === "CRO"){
+      Cookies.set('language', lang, {
+        expires: 30,
+        secure: false,
+        sameSite: 'strict',
+        path: '/'
+      })
+
+      console.log(`New Language Selected: ${Cookies.get("language")}`)
+      setLanguage(lang);
+    }
+  }
+
+  if(language === undefined){
+    console.log("Default: ENG")
+    handleLanguageChange("ENG");
+  }
+
+  console.log(`App Start Language: ${typeof Cookies.get("language")} ${Cookies.get("language")}`)
+
   return (
     <div className='flex w-full pt-30 justify-center text-center'>
       <div className='flex flex-col w-full justify-center items-center'>
-        <h2 className='text-5xl sm:text-7xl md:text-8xl lg:9xl'>Welcome!</h2>
+        <h2 className='text-5xl sm:text-7xl md:text-8xl lg:9xl'>{language === "ENG" ? "Welcome!" : "Dobrodošli!"}</h2>
         <div className='flex flex-col md:flex-row pt-10 lg:pt-20 w-full justify-center items-center gap-3'>
           <input
             autoComplete="off"
@@ -55,9 +78,15 @@ export const ApiKeyForm = ({ onSuccess }: props) => {
             }}
             className='red-button button-size py-2 px-10 flex justify-center items-center'
           >
-            save
+            {language === "ENG" ? "save" : "sačuvaj"}
           </button>
         </div>
+      </div>
+      <div className='fixed top-5 right-5'>
+        <select name="lang" id="lang" value={language === "ENG" ? 0 : 1} onChange={(e) => handleLanguageChange(Number(e.target.value) === 0 ? "ENG" : "CRO")} className='text-3xl white-border p-3'>
+          <option value={0} className='dark-gray'>English</option>
+          <option value={1} className='darker-gray'>Hrvatski</option>
+        </select>
       </div>
     </div>
   )

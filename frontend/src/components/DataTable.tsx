@@ -9,7 +9,8 @@ import ConfirmDelete from './ConfirmDelete';
 import FunnelForFilters from './FunnelForFilters';
 
 interface props {
-  onApiKeyReset: () => void
+  onApiKeyReset: () => void,
+  language: string | undefined
 }
 
 export const OrderStatusMap: Record<number, string> = {
@@ -50,7 +51,7 @@ export interface deleteArray {
   value: boolean
 }
 
-export const DataTable = ({ onApiKeyReset }: props) => {
+export const DataTable = ({ onApiKeyReset, language }: props) => {
   const [dataTableFormShown, setDataTableFormShown] = useState<boolean>(false);
   const [dataTableHidden, setDataTableHidden] = useState<boolean>(false)
   const [orderData, setOrderData] = useState<Order[]>([]);
@@ -234,12 +235,12 @@ export const DataTable = ({ onApiKeyReset }: props) => {
           alert(`Error occured: ${e}`)
         }
       }}>
-      <option value="0" className='dark-gray'>Created</option>
-      <option value="1" className='darker-gray'>Ordered</option>
-      <option value="2" className='dark-gray'>Arrived</option>
-      <option value="3" className='darker-gray'>Finished</option>
-      <option value="4" className='dark-gray'>Reported</option>
-      <option value="5" className='darker-gray'>Delivered</option>
+      <option value="0" className='dark-gray'>{language === "ENG" ? "Created" : "Kreirano"}</option>
+      <option value="1" className='darker-gray'>{language === "ENG" ? "Ordered" : "Naručeno"}</option>
+      <option value="2" className='dark-gray'>{language === "ENG" ? "Arrived" : "Roba došla"}</option>
+      <option value="3" className='darker-gray'>{language === "ENG" ? "Finished" : "Otisnuto"}</option>
+      <option value="4" className='dark-gray'>{language === "ENG" ? "Reported" : "Prijavljeno"}</option>
+      <option value="5" className='darker-gray'>{language === "ENG" ? "Delivered" : "Dostavljeno"}</option>
     </select>
   }
 
@@ -278,7 +279,7 @@ export const DataTable = ({ onApiKeyReset }: props) => {
           <thead className={`text-2xl md:text-md lg:text-3xl ${isFetching ? "" : "border-b"}`}>
             <tr className={isFetching ? "" : "hidden"}>
               <th colSpan={8}>
-                LOADING...
+                {language === "ENG" ? "LOADING..." : "UČITAVANJE..."}
               </th>
             </tr>
             <tr className={!isFetching ? "" : "hidden"}>
@@ -296,16 +297,16 @@ export const DataTable = ({ onApiKeyReset }: props) => {
                   return false;
                 })()} name="checkbox-all" id="checkbox-all" onChange={() => handleCheckboxClick()} />
               </th>
-              <th>Name</th>
+              <th>{language === "ENG" ? "Name" : "Naslov"}</th>
               {
-                !isMobile ? <th>QuantityGroups</th> : null
+                !isMobile ? <th>{language === "ENG" ? "QuantityGroups" : "Grupe"}</th> : null
               }
               {
                 !isMobile && !isTablet ?
                   <th className='text-center'>
                     <div className='flex justify-self-center gap-2'>
                       <button onClick={() => { handleSortChange("createdAt") }}>
-                        {`Created At`}
+                        {language === "ENG" ? "Created At" : "Kreirano"}
                       </button>
 
                       <p className={`${sortBy === "createdAt" ? "" : "hidden"} ${descending ? "rotate-180" : ""}`}>{"⏷"}
@@ -319,7 +320,7 @@ export const DataTable = ({ onApiKeyReset }: props) => {
                 <th>
                   <div className='flex justify-center gap-2'>
                     <button onClick={() => { handleSortChange("deadline") }}>
-                      Deadline
+                      {language === "ENG" ? "Deadline" : "Rok isporuke"}
                     </button>
                     <p className={`${sortBy === "deadline" ? "" : "hidden"} ${descending ? "rotate-180" : ""}`}>{"⏷"}
                     </p>
@@ -331,18 +332,18 @@ export const DataTable = ({ onApiKeyReset }: props) => {
               {
                 !isMobile ?
                   <th>
-                    Status
+                    {language === "ENG" ? "Status" : "Status"}
                   </th>
                   : null
               }
 
               {
-                !isMobile && !isTablet ? <th>Price</th> : null
+                !isMobile && !isTablet ? <th>{language === "ENG" ? "Price" : "Cijena"}</th> : null
               }
               <th className={`w-10`} ref={filterRef}>
-                <button className='button-size border-white border hover:bg-white hover:text-[#1f1f1f]' onClick={() => setFilterPopUpVisible(prev => !prev)}>Filter</button>
+                <button className='button-size border-white border hover:bg-white hover:text-[#1f1f1f]' onClick={() => setFilterPopUpVisible(prev => !prev)}>{language === "ENG" ? "Filter" : "Filter"}</button>
                 <div className={filterPopUpVisible ? "" : "hidden"}>
-                  <FunnelForFilters setStatusFilter={(status:"Created" | "Ordered" | "Arrived" | "Finished" | "ReportedAsFinished" | "Delivered" | "null") => setStatusFilter(status)} filterIsHandover={filterIsHandover} toggleFilterIsHandover={() => setFilterIsHandover(prev => !prev)} showingHistory={viewHistory} isMobile={isMobile} isTablet={isTablet}/>
+                  <FunnelForFilters setStatusFilter={(status:"Created" | "Ordered" | "Arrived" | "Finished" | "ReportedAsFinished" | "Delivered" | "null") => setStatusFilter(status)} filterIsHandover={filterIsHandover} toggleFilterIsHandover={() => setFilterIsHandover(prev => !prev)} showingHistory={viewHistory} isMobile={isMobile} isTablet={isTablet} language={language}/>
                 </div>
               </th>
             </tr>
@@ -366,7 +367,7 @@ export const DataTable = ({ onApiKeyReset }: props) => {
                             <div>{group.quantities.map((quantity) => {
                               return (
                                 <div key={quantity.id}>
-                                  <p>{quantity.size}-{quantity.quantity}kom</p>
+                                  <p>{quantity.size}-{quantity.quantity}{language === "ENG" ? "kom" : " pieces"}</p>
                                 </div>
                               );
                             })}</div>
@@ -389,7 +390,7 @@ export const DataTable = ({ onApiKeyReset }: props) => {
                         {statusSelect(index, order)}
                       </td> :
                       <td>
-                        Deleted
+                        {language === "ENG" ? "Deleted" : "Obrisano"}
                       </td>
                       : null
                   }
@@ -399,10 +400,10 @@ export const DataTable = ({ onApiKeyReset }: props) => {
                   <td className='w-1/3 md:w-1/6 lg:w-1/20'>
                     <div className={`flex gap-1 justify-center`}>
                       {
-                        isMobile ? <button className='button-size border border-white hover:bg-white hover:text-[#1f1f1f]' onClick={() => { handleOnViewMore(index) }}>View More</button> : null
+                        isMobile ? <button className='button-size border border-white hover:bg-white hover:text-[#1f1f1f]' onClick={() => { handleOnViewMore(index) }}>{language === "ENG" ? "View More" : "Pogledaj Više"}</button> : null
                       }
                       <button className={`button-size border-white border hover:bg-white hover:text-[#1f1f1f] ${viewHistory ? "hidden" : null}`} onClick={() => handleOrderForm("PUT", order.id)}>
-                        Edit
+                        {language === "ENG" ? "Edit" : "Uredi"}
                       </button>
                     </div>
                   </td>
@@ -427,14 +428,14 @@ export const DataTable = ({ onApiKeyReset }: props) => {
         <button
           onClick={() => requestDelete()}
           className={`w-30 h-20.5 items-center rounded-lg border border-[#980b17] bg-[#e81123] hover:bg-[#980b17]`}>
-          Delete
+          {language === "ENG" ? "Delete" : "Obriši"}
         </button>
       </div>
       <div className={`text-center flex justify-center text-lg lg:text-2xl fixed  ${isMobile ? "bottom-2.5 left-5" : "bottom-10 left-20"}`}>
         <button
           className={`w-30 h-20.5 items-center rounded-lg border ${viewHistory ? "border-white bg-[#1f1f1f] hover:bg-white hover:text-[#1f1f1f]" : "border-[#980b17] bg-[#e81123] hover:bg-[#980b17]"}`}
           onClick={() => setViewHistory(prev => !prev)}
-        >History</button>
+        >{language === "ENG" ? "History" : "Povijest"}</button>
       </div>
       {
         (dataTableHidden && isMobile && selectedOrder.id !== '') ?
@@ -467,10 +468,10 @@ export const DataTable = ({ onApiKeyReset }: props) => {
                 })}
               </div>
               {breakLine()}
-              <h3>{`Created At: ${new Date(selectedOrder.createdAt).toLocaleDateString("en-GB")}`}</h3>
-              <h3>{`Deadline At: ${new Date(selectedOrder.deadline).toLocaleDateString("en-GB")}`}</h3>
-              <h3>{`Price: €${selectedOrder.totalPrice}`}</h3>
-              <h3>Status: Deleted</h3>
+              <h3>{`${language === "ENG" ? "Created At:" : "Kreirano:"} ${new Date(selectedOrder.createdAt).toLocaleDateString("en-GB")}`}</h3>
+              <h3>{`${language === "ENG" ? "Deadline At:" : "Rok:"} ${new Date(selectedOrder.deadline).toLocaleDateString("en-GB")}`}</h3>
+              <h3>{`${language === "ENG" ? "Price:" : "Cijena"} €${selectedOrder.totalPrice}`}</h3>
+              <h3>{language === "ENG" ? "Status: Deleted" : "Status: Obrisano"}</h3>
             </div>
           </div>
           : null
@@ -490,7 +491,7 @@ export const DataTable = ({ onApiKeyReset }: props) => {
         }])
       }} onSuccessPUT={(data: Order) => {
         setOrderData(prev => prev.map(order => order.id === data.id ? data : order));
-      }} />
+      }} language={language}/>
       <ConfirmDelete orderQue={deleteOrderQue} viewHistory={viewHistory} deleteWindowVisible={deleteWindowVisible} onClose={() => {
         setDeleteOrderQue([]);
         setDeleteWindowVisible(false);
@@ -510,7 +511,7 @@ export const DataTable = ({ onApiKeyReset }: props) => {
 
         const abortController = new AbortController();
         getOrders(abortController.signal);
-      }} />
+      }} language={language}/>
       <div className={`flex text-3xl pt-5 gap-2 justify-center ${dataTableHidden || dataTableFormShown || isFetching ? "hidden" : null}`}>
         <button onClick={() => { setSelectedPage(page => page === 1 ? page : page - 1) }}>{"<"}</button>
         <p>{`${selectedPage}/${numberOfPages}`}</p>
