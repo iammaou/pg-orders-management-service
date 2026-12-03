@@ -9,6 +9,7 @@ using WebAPI.Middleware;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Net;
 using System.Threading.RateLimiting;
+using Microsoft.Data.SqlClient;
 
 Env.TraversePath().Load();
 
@@ -139,18 +140,35 @@ app.UseCors("AllowFrontend");
 app.UseRateLimiter();
 
 app.UseMiddleware<ApiKeyMiddleware>();
-
-try
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await db.Database.MigrateAsync();
+
+    const int maxAttempts = 10;
+    var delay = TimeSpan.FromSeconds(2);
+
+    for (var attempt = 1; ; attempt++)
+    {
+        try
+        {
+            await db.Database.MigrateAsync();
+            app.Logger.LogInformation("Database migration completed on attempt {Attempt}.", attempt);
+            break;
+        }
+        catch (SqlException ex) when (IsTransientMigrationError(ex) && attempt < maxAttempts)
+        {
+            app.Logger.LogWarning(
+                ex,
+                "Database migration attempt {Attempt}/{Max} failed with transient SQL error {Number}. Retrying in {Delay}s...",
+                attempt, maxAttempts, ex.Number, delay.TotalSeconds);
+
+            await Task.Delay(delay);
+        }
+    }
 }
-catch (Exception ex)
-{
-    app.Logger.LogError(ex, "Database migration failed. Exiting so the container can restart.");
-    throw;
-}
+
+static bool IsTransientMigrationError(SqlException ex) =>
+    ex.Number is 1801 or 4060 or 233 or 10053 or 10054 or 10060;
 
 app.UseAuthorization();
 app.MapControllers().RequireRateLimiting("StrictPolicy");

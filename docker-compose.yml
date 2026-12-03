@@ -21,6 +21,8 @@ services:
       retries: 10
       start_period: 30s
     restart: unless-stopped
+    labels:
+      - docker-volume-backup.stop-during-backup=true
   api:
     build:
       context: ./backend
@@ -42,7 +44,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
-    restart: on-failure:3
+    restart: on-failure:10
 
   frontend:
     build:
@@ -51,13 +53,24 @@ services:
       args:
         VITE_API_BASE_URL: /api/Order
         VITE_API_HISTORY_URL: /api/OrderHistory
-        
     ports:
       - "8081:80"
     depends_on:
       api:
         condition: service_healthy
     restart: unless-stopped
+  
+  backup:
+    image: offen/docker-volume-backup:v2.51.0
+    restart: always
+    env_file: ./.backup.env
+    volumes:
+      - mssql_data:/backup/mssql_data:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./backup:/archive
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   mssql_data:
